@@ -19,7 +19,7 @@ Active work items:
 - Servo reed close — servo mode stays unlocked after grant and locks on debounced reed close; blue LED pin is reserved for reed input
 - OTA firmware management — planned, not implemented
 - CI/CD pipeline — not yet created (`.github/workflows/` missing)
-- Hardware docs (`docs/`) — folder empty, schematics not yet added
+- Hardware docs — servo battery checklist added at `docs/servo-battery-checklist.md`; wiring reference updated with verified battery/charger/boost/servo photos
 - Firmware unit tests — `firmware/test/` empty
 - FAQ documentation added at `docs/faq.md` for recurring issues and solutions
 
@@ -56,7 +56,7 @@ Active work items:
 3. **OTA firmware** — planned endpoints in `api.md`, not built
 4. **HTTPS** — production reverse proxy
 5. **CI/CD** — GitHub Actions (build, test, lint); `.github/workflows/` not yet created
-6. **Hardware docs** — populate repo `docs/` with wiring diagrams and schematics
+6. **Hardware docs** — expand the servo battery checklist with measured runtime and final enclosure schematic
 7. **Firmware unit tests** — PlatformIO Unity tests in `firmware/test/`
 8. **FAQ maintenance** — keep `docs/faq.md` updated with repeated issues and fixes
 

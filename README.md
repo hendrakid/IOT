@@ -138,6 +138,7 @@ When `ACTUATOR_TYPE` is `ACTUATOR_SERVO`, a closed reed starts the configured cl
 ## Documentation
 - See `docs/` for wiring diagrams, schematics, further guides, and the FAQ.
 - FAQ: `docs/faq.md`
+- Servo battery checklist: `docs/servo-battery-checklist.md`
 
 ## Contributing
 Pull requests are welcome! Please add tests for new features and follow the code style guidelines in `.github/copilot-instructions.md`.

@@ -74,14 +74,14 @@ description: "Use when asking about project progress, current status, completed 
 - [ ] **OTA firmware** — planned endpoints in `web/docs/api.md` (assign version, poll, progress); not built
 - [ ] **HTTPS** — production reverse proxy (Nginx/Caddy)
 - [ ] **CI/CD** — GitHub Actions workflow (build, test, lint); `.github/workflows/` not yet created
-- [ ] **Hardware docs** — populate repo `docs/` with wiring diagrams and schematics (folder currently empty; README references it)
+- [x] **Hardware docs** — servo battery checklist added; wiring reference includes verified 18650, TP4056, MT3608, and SG90 evidence
 - [ ] **Firmware unit tests** — PlatformIO Unity tests in `firmware/test/` (framework configured in `tech-context`, no tests written yet)
 
 ## Known Issues / Blockers
 
 - OTA firmware endpoints planned only (see `web/docs/api.md`)
 - No CI/CD pipeline (`.github/workflows/` missing)
-- Repo `docs/` folder empty — hardware schematics not yet added
+- Servo battery checklist is documented, but measured runtime and final enclosure schematic are still pending
 - No firmware unit tests (`firmware/test/` empty)
 - FAQ document exists at `docs/faq.md` for recurring troubleshooting cases
 

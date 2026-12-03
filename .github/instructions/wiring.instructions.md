@@ -26,7 +26,10 @@ Current evidence in `.github/hardware pics`:
 - `ESP32-C3 Super Mini.jpg` (ESP32-C3 Super Mini — native USB-C, labeled SPI/I2C/UART pin groups)
 - Active buzzer 2-pin — **Pending Hardware Evidence**
 - TTP223 touch sensor module — **Pending Hardware Evidence**
-- SG90 micro servo 5V — **Pending Hardware Evidence**
+- `Micro Servo SG90.jpg` (SG90 micro servo 5V)
+- `Battery 18650 3.7V-4,2V LGM 2000MAH.png` (LGM 18650 Li-ion, 3.7V nominal, 2000mAh)
+- `TP4056 Charging Module.jpg` (TP4056 charger/protection module with B+, B-, OUT+, OUT- labels)
+- `MT3608 Adjustable Step-Up Boost DC-DC Converter 2A.jpeg` (MT3608 boost module with VIN+/VIN-/VOUT+/VOUT- labels)
 - Magnetic switch sensor alarm reed 2-wire — **Verified from user-provided photo**; two-wire magnetic contact with separate sensor and magnet
 
 ## Component Specifications
@@ -166,7 +169,7 @@ flowchart LR
 
 ### ESP32-C3 — actuator servo (POC)
 
-> SG90 5V micro servo — **Pending Hardware Evidence** (no photo in `.github/hardware pics`). No ASCII pinout of the servo body. Use this section only when `ACTUATOR_TYPE` is `ACTUATOR_SERVO` in `config.h`.
+> SG90 5V micro servo is verified from `Micro Servo SG90.jpg`. Use this section only when `ACTUATOR_TYPE` is `ACTUATOR_SERVO` in `config.h`.
 >
 > **Do not wire the 5V relay module or the 12V solenoid** on this variant. GPIO 2 is the servo signal pin (same GPIO as relay IN on the solenoid variant). RFID, LEDs, buzzer, and touch wiring are unchanged; **do not wire OLED**.
 
@@ -184,7 +187,29 @@ flowchart LR
   V5G["5V supply GND"] --> EspGnd
 ```
 
-**Power:** SG90 stall current is roughly 0.5–0.8A and can brown-out the ESP32-C3 if VCC is taken from the same USB 5V rail as the MCU. Prefer a **separate 5V** for the servo with GND tied to ESP32 GND. ESP32 3.3V PWM on SIG is normally enough for SG90.
+**Power:** SG90 stall current is roughly 0.5–0.8A and can brown-out the ESP32-C3 if VCC is taken from the same USB 5V rail as the MCU. For the battery setup, use 18650 -> TP4056 `OUT` -> MT3608 `VIN`, then set MT3608 `VOUT` to **5.0V** before connecting the servo. Prefer a separate 5V branch for the servo, add bulk capacitance near its VCC, and tie grounds together. ESP32 3.3V PWM on SIG is normally enough for SG90.
+
+### Battery, TP4056, and MT3608 power path
+
+```text
+USB 5V -> TP4056 IN
+18650 (+/-) <-> TP4056 B+ / B-
+TP4056 OUT+ / OUT- -> MT3608 VIN+ / VIN-
+MT3608 VOUT+ -> 5V servo rail and ESP32 VIN/5V
+MT3608 VOUT- -> common GND
+```
+
+Required checks:
+
+1. Set MT3608 output with a multimeter to **5.0V** before attaching ESP32 or SG90.
+2. Never connect the MT3608 5V output to ESP32 `3V3`.
+3. Keep TP4056 battery wiring on `B+`/`B-`; use `OUT+`/`OUT-` for the protected load path.
+4. TP4056 basic modules are not ideal power-path/load-sharing controllers. Avoid servo operation while charging unless a suitable power-path circuit has been tested.
+5. Add approximately 470-1000uF near the servo and verify no brownout during servo startup/stall.
+6. The MT3608 `2A` marking is not a guarantee of 2A continuous output; validate voltage sag and temperature under load.
+7. Do not leave a damaged, swollen, leaking, or abnormally hot 18650 connected.
+
+See [`docs/servo-battery-checklist.md`](../../docs/servo-battery-checklist.md) for the assembly and test checklist.
 
 **Closing behavior:** boot writes `SERVO_ANGLE_LOCKED`; denied and server-error paths call `lockActuator()`. After an authorized unlock, a reed-closed state starts `SERVO_REED_CLOSE_TIMEOUT_MS` (default 3 seconds). If the door opens before the timeout, the timer is canceled and the servo waits for a debounced reed-closed transition. If the door stays closed, the servo locks when the timeout expires.
 
@@ -642,3 +667,33 @@ Do NOT connect 12V to ESP32, shield logic pins, or MFRC522.
 15. **30-pin DevKit only**: the shield socket is **15+15**; wide **38-pin (19+19)** DevKit boards do not fit — verify footprint before assembly
 16. **Shield power**: for relay + WiFi under load, prefer **9V 1A** on DC jack (6.5–16V) instead of USB-only if the coil drops out or the board browns out
 17. **Servo vs relay (ESP32-C3)**: GPIO 2 is either relay IN or SG90 SIG (`ACTUATOR_TYPE`). Never wire both. Servo VCC is 5V only; prefer a dedicated 5V rail so stall current does not reset the MCU
+
+
+
+## Power Supply and Servo Wiring Diagrams
+
+```mermaid
+flowchart TD
+    USB["USB 5V untuk Charging"] --> TP["TP4056 with Protection"]
+
+    BAT["Baterai 18650"] -->|"B+"| TP
+    BAT -.->|"B-"| TP
+
+    TP -->|"OUT+"| FUSE["Fuse"]
+    TP -->|"OUT-"| GND["GND / Ground"]
+
+    FUSE --> SW["Saklar ON/OFF"]
+    SW --> BOOST["Step Up Mini Boost"]
+    
+    GND -->|"GND"| BOOST
+
+    BOOST -->|"Output 5V"| VCC["Jalur Power 5V"]
+
+    VCC -->|"5V"| SERVO["Servo SG90"]
+    VCC -->|"5V / VBUS"| ESP["ESP32-C3 Supermini"]
+
+    GND --> SERVO
+    GND --> ESP
+
+    ESP -->|"GPIO Signal"| SERVO
+```
