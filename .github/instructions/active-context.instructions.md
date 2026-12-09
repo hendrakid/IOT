@@ -19,7 +19,7 @@ Active work items:
 - Servo reed close — servo mode stays unlocked after grant and locks on debounced reed close; blue LED pin is reserved for reed input
 - OTA firmware management — planned, not implemented
 - CI/CD pipeline — not yet created (`.github/workflows/` missing)
-- Hardware docs — servo battery checklist added at `docs/servo-battery-checklist.md`; wiring reference updated with verified battery/charger/boost/servo photos
+- Hardware docs — servo battery checklist and wiring reference updated for the ESP32-C3 standalone battery setup using the compact mini boost module; electrical ratings and A/B/C selector behavior remain unverified
 - Firmware unit tests — `firmware/test/` empty
 - FAQ documentation added at `docs/faq.md` for recurring issues and solutions
 

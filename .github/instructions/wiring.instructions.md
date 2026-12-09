@@ -29,7 +29,8 @@ Current evidence in `.github/hardware pics`:
 - `Micro Servo SG90.jpg` (SG90 micro servo 5V)
 - `Battery 18650 3.7V-4,2V LGM 2000MAH.png` (LGM 18650 Li-ion, 3.7V nominal, 2000mAh)
 - `TP4056 Charging Module.jpg` (TP4056 charger/protection module with B+, B-, OUT+, OUT- labels)
-- `MT3608 Adjustable Step-Up Boost DC-DC Converter 2A.jpeg` (MT3608 boost module with VIN+/VIN-/VOUT+/VOUT- labels)
+- `Modul Step Up Mini Boost.png` (compact boost module, 22 × 10 × 3 mm; input/output polarity and selectable pads A/B/C are visible; exact model and output rating not confirmed)
+- `MT3608 Adjustable Step-Up Boost DC-DC Converter 2A.jpeg` (MT3608 boost module with VIN+/VIN-/VOUT+/VOUT- labels; older option, replaced in the standalone battery setup)
 - Magnetic switch sensor alarm reed 2-wire — **Verified from user-provided photo**; two-wire magnetic contact with separate sensor and magnet
 
 ## Component Specifications
@@ -187,27 +188,28 @@ flowchart LR
   V5G["5V supply GND"] --> EspGnd
 ```
 
-**Power:** SG90 stall current is roughly 0.5–0.8A and can brown-out the ESP32-C3 if VCC is taken from the same USB 5V rail as the MCU. For the battery setup, use 18650 -> TP4056 `OUT` -> MT3608 `VIN`, then set MT3608 `VOUT` to **5.0V** before connecting the servo. Prefer a separate 5V branch for the servo, add bulk capacitance near its VCC, and tie grounds together. ESP32 3.3V PWM on SIG is normally enough for SG90.
+**Power:** SG90 stall current is roughly 0.5–0.8A and can brown-out the ESP32-C3 if VCC is taken from the same weak 5V rail as the MCU. For the standalone battery setup, use 18650 -> TP4056 `OUT` -> compact boost module `+/-` input, then configure and measure its output to **5.0V** before connecting the servo or ESP32 VIN/5V. The pictured module is approximately 22 × 10 × 3 mm and has selectable A/B/C pads, but its exact model, voltage-selection behavior, current limit, and protection features are not established by the photo. Verify its own documentation and output polarity before use. Prefer separate 5V branches for the servo and MCU if the module supports the load; add bulk capacitance near servo VCC, and tie grounds together. ESP32 3.3V PWM on SIG is normally enough for SG90.
 
-### Battery, TP4056, and MT3608 power path
+### Battery, TP4056, and compact boost power path
 
 ```text
 USB 5V -> TP4056 IN
 18650 (+/-) <-> TP4056 B+ / B-
-TP4056 OUT+ / OUT- -> MT3608 VIN+ / VIN-
-MT3608 VOUT+ -> 5V servo rail and ESP32 VIN/5V
-MT3608 VOUT- -> common GND
+TP4056 OUT+ / OUT- -> boost module input (+ / -)
+Boost output (+ / -) -> regulated 5V rail -> SG90 VCC and ESP32-C3 VIN/5V
+ESP32-C3 GND ---- boost output (-) ---- SG90 GND
 ```
 
 Required checks:
 
-1. Set MT3608 output with a multimeter to **5.0V** before attaching ESP32 or SG90.
-2. Never connect the MT3608 5V output to ESP32 `3V3`.
-3. Keep TP4056 battery wiring on `B+`/`B-`; use `OUT+`/`OUT-` for the protected load path.
-4. TP4056 basic modules are not ideal power-path/load-sharing controllers. Avoid servo operation while charging unless a suitable power-path circuit has been tested.
-5. Add approximately 470-1000uF near the servo and verify no brownout during servo startup/stall.
-6. The MT3608 `2A` marking is not a guarantee of 2A continuous output; validate voltage sag and temperature under load.
-7. Do not leave a damaged, swollen, leaking, or abnormally hot 18650 connected.
+1. Identify the compact module's input/output pads and A/B/C selector function from its datasheet or seller documentation; do not infer these from appearance alone.
+2. Measure output with a multimeter before attaching the ESP32 or SG90. Confirm polarity and configure **5.0V**; recheck while the servo moves.
+3. Never connect 5V to ESP32 `3V3` or SG90 signal.
+4. Keep TP4056 battery wiring on `B+`/`B-`; use `OUT+`/`OUT-` as the load path only if the specific TP4056 board provides protected output.
+5. TP4056 basic modules are not ideal power-path/load-sharing controllers. Avoid servo operation while charging unless a suitable power-path circuit has been tested.
+6. Add approximately 470-1000uF near the servo and verify no brownout during startup/stall.
+7. The compact module's current rating and continuous capacity are unknown from the photo; validate voltage sag and temperature under load. Do not assume the MT3608 `2A` marking applies to this replacement.
+8. Do not leave a damaged, swollen, leaking, or abnormally hot 18650 connected.
 
 See [`docs/servo-battery-checklist.md`](../../docs/servo-battery-checklist.md) for the assembly and test checklist.
 

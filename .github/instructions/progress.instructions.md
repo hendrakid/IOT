@@ -74,7 +74,7 @@ description: "Use when asking about project progress, current status, completed 
 - [ ] **OTA firmware** — planned endpoints in `web/docs/api.md` (assign version, poll, progress); not built
 - [ ] **HTTPS** — production reverse proxy (Nginx/Caddy)
 - [ ] **CI/CD** — GitHub Actions workflow (build, test, lint); `.github/workflows/` not yet created
-- [x] **Hardware docs** — servo battery checklist added; wiring reference includes verified 18650, TP4056, MT3608, and SG90 evidence
+- [x] **Hardware docs** — servo battery checklist and wiring reference cover verified 18650, TP4056, compact mini boost module, SG90, and standalone setup; replacement module electrical ratings still need verification
 - [ ] **Firmware unit tests** — PlatformIO Unity tests in `firmware/test/` (framework configured in `tech-context`, no tests written yet)
 
 ## Known Issues / Blockers
